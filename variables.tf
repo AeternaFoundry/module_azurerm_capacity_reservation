@@ -25,6 +25,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.capacity_reservations : (
+        can(regex("^[^_\\W]([\\w-._]{0,78}[\\w_])?$", v.name))
+      )
+    ])
+    error_message = "The Capacity Reservation Name must be between 1 and 80 characters long. It cannot contain special characters \\/\"[]:|<>+=;,?*@&, whitespace, or begin with '_' or end with '.' or '-'"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.capacity_reservations : (
         v.zone == null || (length(v.zone) > 0)
       )
     ])
@@ -54,6 +62,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 6 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 5 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
